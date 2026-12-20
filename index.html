@@ -309,7 +309,7 @@
   }
   .arena {
     position: relative;
-    height: 310px;
+    height: 230px;
     background: var(--fill);
     border-radius: 16px;
     overflow: hidden;
@@ -634,7 +634,7 @@
       <button class="chip" data-speed="challenge" type="button">🔥 챌린지</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="def-card">
       <div class="def-hud">
         <span class="hearts" id="def-hearts">♥♥♥</span>
         <span class="score">점수 <strong id="def-score">0</strong> · <strong id="def-combo">0</strong>콤보</span>
@@ -1123,6 +1123,9 @@ function startDefense() {
   const inp = document.getElementById("def-input");
   inp.value = "";
   inp.focus();
+  setTimeout(() => {
+    document.getElementById("def-card").scrollIntoView({ block: "start", behavior: "smooth" });
+  }, 140);
   defLastTs = performance.now();
   defRaf = requestAnimationFrame(defLoop);
 }
