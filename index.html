@@ -423,6 +423,15 @@
     color: #A7F3D0;
     min-height: 16px;
   }
+  .cake-shot {
+    position: absolute;
+    font-size: 24px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 6;
+    transform: translate(-50%, -50%) scale(0.9) rotate(0deg);
+    transition: left 150ms cubic-bezier(.2,.8,.3,1), top 150ms cubic-bezier(.2,.8,.3,1), transform 150ms ease-out;
+  }
   .def-input-row {
     display: flex;
     gap: 8px;
@@ -1193,6 +1202,27 @@ function showPop(x, y, text) {
   setTimeout(() => t.remove(), 450);
 }
 
+function throwCake(tx, ty, pts) {
+  const arena = document.getElementById("arena");
+  const startX = (arena.clientWidth || 320) / 2;
+  const startY = (arena.clientHeight || 205) - 10;
+  const cake = document.createElement("div");
+  cake.className = "cake-shot";
+  cake.textContent = "🎂";
+  cake.style.left = startX + "px";
+  cake.style.top = startY + "px";
+  arena.appendChild(cake);
+  requestAnimationFrame(() => {
+    cake.style.left = tx + "px";
+    cake.style.top = Math.max(16, ty) + "px";
+    cake.style.transform = "translate(-50%, -50%) scale(1.25) rotate(360deg)";
+  });
+  setTimeout(() => {
+    cake.remove();
+    showPop(tx, ty, `💥 +${pts}`);
+  }, 150);
+}
+
 function tryPop(raw, isAuto) {
   if (!defRunning) return false;
   const val = raw.trim();
@@ -1235,7 +1265,7 @@ function tryPop(raw, isAuto) {
     if (dSpeed === "challenge") {
       pts = 50 + defLevel * 30 + Math.min(300, (defCombo - 1) * 15);
     }
-    showPop(d.x, d.y, `+${pts}`);
+    throwCake(d.x, d.y, pts);
     d.elNode.remove();
     drops.splice(matchIdx, 1);
     defScore += pts;
