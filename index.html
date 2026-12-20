@@ -309,10 +309,24 @@
   }
   .arena {
     position: relative;
-    height: 205px;
+    height: 250px;
     background: var(--fill);
     border-radius: 14px;
     overflow: hidden;
+  }
+  .arena-phase {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--quiet);
+    background: var(--card);
+    opacity: .88;
+    padding: 3px 9px;
+    border-radius: 99px;
+    pointer-events: none;
+    z-index: 4;
   }
   #def-card { padding: 10px 12px; gap: 8px; }
   .hidden { display: none !important; }
@@ -601,7 +615,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="topbar">
+  <div class="topbar" id="topbar">
     <div class="seg" role="tablist">
       <button id="tab-quiz" class="active" type="button">퀴즈</button>
       <button id="tab-def" type="button">디펜스</button>
@@ -677,6 +691,7 @@
 
       <div class="arena" id="arena">
         <div class="danger-line"></div>
+        <div class="arena-phase" id="arena-phase">1페이즈 · 0/10</div>
         <div class="thrower" id="thrower"><span class="t-body">🧑‍🔬</span><span class="t-cake">🎂</span></div>
         <div class="arena-overlay" id="arena-overlay">
           <h3 id="ov-title">🎂 원소 디펜스</h3>
@@ -1053,15 +1068,14 @@ function updateDefHud() {
   document.getElementById("def-best").textContent = getBest(dMode, dSpeed);
 
   const stageBar = document.getElementById("stage-bar");
-  stageBar.classList.remove("hidden");
+  stageBar.classList.add("hidden");
   const pLabel = PHASE_MULT[defPhase].label;
-  if (dSpeed === "challenge") {
-    const maxN = getChallengeRange(defLevel);
-    document.getElementById("stage-lvl").textContent = `${pLabel} · Lv.${defLevel} (1~${maxN}번)`;
-  } else {
-    document.getElementById("stage-lvl").textContent = pLabel;
+  const ap = document.getElementById("arena-phase");
+  if (ap) {
+    ap.textContent = dSpeed === "challenge"
+      ? `${pLabel} · Lv.${defLevel} (1~${getChallengeRange(defLevel)}번) · ${defPhaseDone}/${PHASE_SIZE}`
+      : `${pLabel} · ${defPhaseDone}/${PHASE_SIZE}`;
   }
-  document.getElementById("stage-prog").textContent = `${defPhaseDone} / ${PHASE_SIZE}개`;
 }
 
 function configureDefInput() {
@@ -1092,7 +1106,7 @@ function clearDrops() {
 }
 
 function setDefSetupVisible(show) {
-  ["def-nick-row", "def-mode-chips", "def-speed-chips"].forEach((id) => {
+  ["topbar", "def-nick-row", "def-mode-chips", "def-speed-chips"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("hidden", !show);
   });
