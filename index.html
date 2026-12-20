@@ -309,11 +309,12 @@
   }
   .arena {
     position: relative;
-    height: 230px;
+    height: 165px;
     background: var(--fill);
-    border-radius: 16px;
+    border-radius: 14px;
     overflow: hidden;
   }
+  #def-card { padding: 10px 12px; gap: 8px; }
   .danger-line {
     position: absolute;
     left: 0;
@@ -966,10 +967,10 @@ let drops = [];
 
 const HITS_PER_LEVEL = 6;
 const SPEEDS = {
-  slow:      { vy: 12, spawnMs: 3600, maxDrops: 3, label: "느림" },
-  normal:    { vy: 22, spawnMs: 2600, maxDrops: 4, label: "보통" },
-  fast:      { vy: 36, spawnMs: 1900, maxDrops: 5, label: "빠름" },
-  challenge: { vy: 14, spawnMs: 3000, maxDrops: 3, label: "🔥 챌린지" }
+  slow:      { vy: 10, spawnMs: 3600, maxDrops: 3, label: "느림" },
+  normal:    { vy: 18, spawnMs: 2600, maxDrops: 4, label: "보통" },
+  fast:      { vy: 30, spawnMs: 1900, maxDrops: 5, label: "빠름" },
+  challenge: { vy: 12, spawnMs: 3000, maxDrops: 3, label: "🔥 챌린지" }
 };
 
 function getChallengeRange(lvl) {
@@ -981,7 +982,7 @@ function getChallengeRange(lvl) {
 
 function getChallengeCfg(lvl) {
   return {
-    vy: 14 + (lvl - 1) * 5,
+    vy: 12 + (lvl - 1) * 4,
     spawnMs: Math.max(1300, 3000 - (lvl - 1) * 190),
     maxDrops: Math.min(6, 2 + Math.ceil(lvl / 2))
   };
