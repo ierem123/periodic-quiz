@@ -1029,14 +1029,14 @@ function configureDefInput() {
   if (dMode === "num2el") {
     inp.inputMode = "text";
     inp.placeholder = "기호(Si) 또는 이름(규소) 입력";
-    tip.textContent = "한글 이름·2글자 기호는 치자마자 자동 발사 · 1글자 기호(H, C 등)는 엔터!";
+    tip.textContent = "엔터 또는 [발사]를 눌러 터뜨리세요! 오답 시 콤보가 초기화돼요.";
     ovDesc.textContent = dSpeed === "challenge"
       ? "Lv.1(1~5번)부터 시작해 6개 맞힐 때마다 레벨업! (레벨업 시 하트 1개 회복)"
       : "내려오는 번호를 보고 원소기호(Si)나 이름(규소)을 입력해 터뜨리세요!";
   } else {
     inp.inputMode = "numeric";
     inp.placeholder = "원자번호 숫자 입력 (예: 14)";
-    tip.textContent = "두 자릿수(10~20)는 치자마자 자동 발사 · 한 자릿수(1~9)는 엔터 또는 발사!";
+    tip.textContent = "엔터 또는 [발사]를 눌러 터뜨리세요! 오답 시 콤보가 초기화돼요.";
     ovDesc.textContent = dSpeed === "challenge"
       ? "Lv.1(1~5번)부터 시작해 6개 맞힐 때마다 레벨업! (레벨업 시 하트 1개 회복)"
       : "내려오는 원소기호(Si · 규소)를 보고 원자번호 숫자를 입력해 터뜨리세요!";
@@ -1269,14 +1269,18 @@ function tryPop(raw, isAuto) {
   return false;
 }
 
-document.getElementById("def-input").addEventListener("input", (e) => {
-  tryPop(e.target.value, true);
-});
-
 document.getElementById("def-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const inp = document.getElementById("def-input");
-  if (!tryPop(inp.value, false)) {
+  const raw = inp.value.trim();
+  if (!raw) { inp.focus(); return; }
+  if (!tryPop(raw, false)) {
+    if (defRunning && defCombo > 0) {
+      defCombo = 0;
+      updateDefHud();
+    }
+    if (defRunning) sfxMiss();
+    inp.value = "";
     inp.classList.add("shake");
     setTimeout(() => inp.classList.remove("shake"), 220);
   }
