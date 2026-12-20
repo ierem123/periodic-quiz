@@ -993,9 +993,20 @@ let defCombo = 0;
 let defMaxCombo = 0;
 let defLevel = 1;
 let defHitsInLevel = 0;
+let defPhase = 1;
+let defPhaseSpawned = 0;
+let defPhaseDone = 0;
 let drops = [];
 
 const HITS_PER_LEVEL = 6;
+const PHASE_SIZE = 10;
+const TOTAL_PHASES = 3;
+const PHASE_MULT = [
+  null,
+  { vy: 1.00, spawn: 1.00, extraDrops: 0, label: "1페이즈" },
+  { vy: 1.22, spawn: 0.84, extraDrops: 1, label: "2페이즈" },
+  { vy: 1.45, spawn: 0.70, extraDrops: 2, label: "마지막 페이즈" }
+];
 const SPEEDS = {
   slow:      { vy: 10, spawnMs: 3600, maxDrops: 3, label: "느림" },
   normal:    { vy: 18, spawnMs: 2600, maxDrops: 4, label: "보통" },
@@ -1040,15 +1051,15 @@ function updateDefHud() {
   document.getElementById("def-best").textContent = getBest(dMode, dSpeed);
 
   const stageBar = document.getElementById("stage-bar");
+  stageBar.classList.remove("hidden");
+  const pLabel = PHASE_MULT[defPhase].label;
   if (dSpeed === "challenge") {
-    stageBar.classList.remove("hidden");
     const maxN = getChallengeRange(defLevel);
-    const left = HITS_PER_LEVEL - defHitsInLevel;
-    document.getElementById("stage-lvl").textContent = `Lv.${defLevel} · 1~${maxN}번`;
-    document.getElementById("stage-prog").textContent = `다음 레벨까지 ${left}개`;
+    document.getElementById("stage-lvl").textContent = `${pLabel} · Lv.${defLevel} (1~${maxN}번)`;
   } else {
-    stageBar.classList.add("hidden");
+    document.getElementById("stage-lvl").textContent = pLabel;
   }
+  document.getElementById("stage-prog").textContent = `${defPhaseDone} / ${PHASE_SIZE}개`;
 }
 
 function configureDefInput() {
@@ -1085,7 +1096,7 @@ function setDefSetupVisible(show) {
   });
 }
 
-function stopDefense(gameOver) {
+function stopDefense(gameOver, allClear = false) {
   defRunning = false;
   setDefSetupVisible(true);
   if (defRaf) cancelAnimationFrame(defRaf);
@@ -1099,10 +1110,13 @@ function stopDefense(gameOver) {
   saveMsg.textContent = "";
 
   if (gameOver) {
-    document.getElementById("ov-title").textContent = `게임 종료! ${defScore}점`;
+    document.getElementById("ov-title").textContent = allClear
+      ? `🎉 ALL CLEAR! ${defScore}점`
+      : `게임 종료! ${defScore}점`;
+    const phaseNote = allClear ? "3페이즈 완주!" : `${PHASE_MULT[defPhase].label} 도달`;
     document.getElementById("ov-desc").textContent = dSpeed === "challenge"
-      ? `도달 Lv.${defLevel} · 최고 콤보 ${defMaxCombo} · 개인 최고 ${getBest(dMode, dSpeed)}점`
-      : `${SPEEDS[dSpeed].label} 속도 · 최고 콤보 ${defMaxCombo} · 개인 최고 ${getBest(dMode, dSpeed)}점`;
+      ? `${phaseNote} · Lv.${defLevel} · 최고 콤보 ${defMaxCombo} · 개인 최고 ${getBest(dMode, dSpeed)}점`
+      : `${SPEEDS[dSpeed].label} · ${phaseNote} · 최고 콤보 ${defMaxCombo} · 개인 최고 ${getBest(dMode, dSpeed)}점`;
     document.getElementById("def-start-btn").textContent = "다시 하기";
     if (defScore > 0) {
       saveRow.classList.remove("hidden");
@@ -1119,6 +1133,40 @@ function stopDefense(gameOver) {
     document.getElementById("def-start-btn").textContent = "시작하기";
   }
   ov.classList.remove("hidden");
+}
+
+function showPhaseBanner(phase) {
+  const arena = document.getElementById("arena");
+  const b = document.createElement("div");
+  b.className = "lvl-banner";
+  b.textContent = phase === 1 ? "🚩 1페이즈 시작!" : phase === 2 ? "⚡ 2페이즈! (속도·수량 UP)" : "🔥 마지막 페이즈! 끝까지 버텨요";
+  arena.appendChild(b);
+  setTimeout(() => b.remove(), 1250);
+}
+
+function advancePhaseCheck() {
+  defPhaseDone++;
+  if (defPhaseDone < PHASE_SIZE) {
+    updateDefHud();
+    return false;
+  }
+  if (defPhase < TOTAL_PHASES) {
+    defPhase++;
+    defPhaseSpawned = 0;
+    defPhaseDone = 0;
+    defSpawnTimer = 9999;
+    showPhaseBanner(defPhase);
+    sfxLevelUp();
+    updateDefHud();
+    return false;
+  }
+  const clearBonus = dSpeed === "challenge" ? 500 : 100;
+  defScore += clearBonus;
+  if (defScore > getBest(dMode, dSpeed)) setBest(dMode, dSpeed, defScore);
+  updateDefHud();
+  sfxLevelUp();
+  stopDefense(true, true);
+  return true;
 }
 
 function showLevelBanner(lvl) {
@@ -1144,6 +1192,7 @@ function spawnDrop() {
   node.style.left = x + "px";
   node.style.top = "-28px";
   arena.appendChild(node);
+  defPhaseSpawned++;
   drops.push({ item, x, y: -28, elNode: node });
 }
 
@@ -1155,11 +1204,15 @@ function startDefense() {
   defMaxCombo = 0;
   defLevel = 1;
   defHitsInLevel = 0;
+  defPhase = 1;
+  defPhaseSpawned = 0;
+  defPhaseDone = 0;
   defSpawnTimer = 9999;
   defRunning = true;
   setDefSetupVisible(false);
   updateDefHud();
   document.getElementById("arena-overlay").classList.add("hidden");
+  showPhaseBanner(1);
   const inp = document.getElementById("def-input");
   inp.value = "";
   inp.focus();
@@ -1176,19 +1229,23 @@ function defLoop(ts) {
   defLastTs = ts;
 
   const cfg = dSpeed === "challenge" ? getChallengeCfg(defLevel) : SPEEDS[dSpeed];
+  const pm = PHASE_MULT[defPhase];
   const arena = document.getElementById("arena");
-  const limitY = (arena.clientHeight || 290) - 36;
-  const speedBoost = dSpeed === "challenge" ? 1 : (1 + Math.min(0.65, defScore * 0.004));
+  const limitY = (arena.clientHeight || 205) - 36;
+  const speedBoost = dSpeed === "challenge" ? 1 : (1 + Math.min(0.45, defScore * 0.0025));
+  const effVy = cfg.vy * pm.vy * speedBoost;
+  const effSpawnMs = cfg.spawnMs * pm.spawn;
+  const effMaxDrops = Math.min(7, cfg.maxDrops + pm.extraDrops);
 
   defSpawnTimer += dt * 1000;
-  if (defSpawnTimer >= cfg.spawnMs && drops.length < cfg.maxDrops) {
+  if (defPhaseSpawned < PHASE_SIZE && defSpawnTimer >= effSpawnMs && drops.length < effMaxDrops) {
     defSpawnTimer = 0;
     spawnDrop();
   }
 
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i];
-    d.y += cfg.vy * speedBoost * dt;
+    d.y += effVy * dt;
     d.elNode.style.top = d.y + "px";
     d.elNode.classList.toggle("urgent", d.y > limitY * 0.72);
 
@@ -1206,6 +1263,7 @@ function defLoop(ts) {
         stopDefense(true);
         return;
       }
+      if (advancePhaseCheck()) return;
     }
   }
   defRaf = requestAnimationFrame(defLoop);
@@ -1324,6 +1382,7 @@ function tryPop(raw, isAuto) {
     updateStats();
     renderTable();
     document.getElementById("def-input").value = "";
+    advancePhaseCheck();
     return true;
   }
   return false;
