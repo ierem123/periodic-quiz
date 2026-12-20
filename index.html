@@ -1308,6 +1308,7 @@ function defLoop(ts) {
       defLives--;
       defCombo = 0;
       sfxMiss();
+      flashDizzy();
       updateDefHud();
       updateStats();
       renderTable();
@@ -1319,6 +1320,13 @@ function defLoop(ts) {
     }
   }
   defRaf = requestAnimationFrame(defLoop);
+}
+
+function flashDizzy() {
+  const tbody = document.querySelector("#thrower .t-body");
+  if (!tbody) return;
+  tbody.textContent = "😵";
+  setTimeout(() => { tbody.textContent = "🧑‍🔬"; }, 450);
 }
 
 function showPop(x, y, text) {
@@ -1457,11 +1465,7 @@ document.getElementById("def-form").addEventListener("submit", (e) => {
     }
     if (defRunning) {
       sfxMiss();
-      const tbody = document.querySelector("#thrower .t-body");
-      if (tbody) {
-        tbody.textContent = "😵";
-        setTimeout(() => { tbody.textContent = "🧑‍🔬"; }, 350);
-      }
+      flashDizzy();
     }
     inp.value = "";
     inp.classList.add("shake");
