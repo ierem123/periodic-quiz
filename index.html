@@ -423,6 +423,25 @@
     color: #A7F3D0;
     min-height: 16px;
   }
+  .thrower {
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 24px;
+    line-height: 1;
+    pointer-events: none;
+    z-index: 5;
+    transition: transform 120ms ease-out;
+  }
+  .thrower .t-cake {
+    font-size: 16px;
+    transition: opacity 80ms ease;
+  }
+  .thrower.throwing .t-cake { opacity: 0; }
   .cake-shot {
     position: absolute;
     font-size: 24px;
@@ -658,6 +677,7 @@
 
       <div class="arena" id="arena">
         <div class="danger-line"></div>
+        <div class="thrower" id="thrower"><span class="t-body">🧑‍🔬</span><span class="t-cake">🎂</span></div>
         <div class="arena-overlay" id="arena-overlay">
           <h3 id="ov-title">🎂 원소 디펜스</h3>
           <p id="ov-desc">내려오는 번호를 보고 원소기호(Si)나 이름(규소)을 입력해 터뜨리세요!</p>
@@ -1204,8 +1224,18 @@ function showPop(x, y, text) {
 
 function throwCake(tx, ty, pts) {
   const arena = document.getElementById("arena");
+  const thrower = document.getElementById("thrower");
   const startX = (arena.clientWidth || 320) / 2;
-  const startY = (arena.clientHeight || 205) - 10;
+  const startY = (arena.clientHeight || 205) - 18;
+  if (thrower) {
+    const tilt = tx < startX ? -18 : 18;
+    thrower.classList.add("throwing");
+    thrower.style.transform = `translateX(-50%) rotate(${tilt}deg) scale(1.18)`;
+    setTimeout(() => {
+      thrower.style.transform = "translateX(-50%)";
+      thrower.classList.remove("throwing");
+    }, 170);
+  }
   const cake = document.createElement("div");
   cake.className = "cake-shot";
   cake.textContent = "🎂";
@@ -1309,7 +1339,14 @@ document.getElementById("def-form").addEventListener("submit", (e) => {
       defCombo = 0;
       updateDefHud();
     }
-    if (defRunning) sfxMiss();
+    if (defRunning) {
+      sfxMiss();
+      const tbody = document.querySelector("#thrower .t-body");
+      if (tbody) {
+        tbody.textContent = "😵";
+        setTimeout(() => { tbody.textContent = "🧑‍🔬"; }, 350);
+      }
+    }
     inp.value = "";
     inp.classList.add("shake");
     setTimeout(() => inp.classList.remove("shake"), 220);
