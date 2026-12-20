@@ -309,7 +309,7 @@
   }
   .arena {
     position: relative;
-    height: 270px;
+    height: 305px;
     background: var(--fill);
     border-radius: 14px;
     overflow: hidden;
@@ -1251,8 +1251,8 @@ function startDefense() {
   inp.value = "";
   inp.focus();
   setTimeout(() => {
-    document.getElementById("def-card").scrollIntoView({ block: "start", behavior: "smooth" });
-  }, 140);
+    document.getElementById("def-card").scrollIntoView({ block: "start", behavior: "instant" });
+  }, 180);
   defLastTs = performance.now();
   defRaf = requestAnimationFrame(defLoop);
 }
