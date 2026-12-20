@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>원소주기율표 퀴즈</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #15803D;
+    --green-bg: #DCFCE7;
+    --red: #B91C1C;
+    --red-bg: #FEE2E2;
+    --amber: #B45309;
+    --amber-bg: #FEF3C7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-bg: rgb(74 222 128 / .14);
+      --red: #F87171;
+      --red-bg: rgb(248 113 113 / .14);
+      --amber: #FBBF24;
+      --amber-bg: rgb(251 191 36 / .14);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--card);
+    padding: 4px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+  .seg button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .seg button.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .seg button:active, .chip:active, .opt:active, .btn:active, .tile:active, .sound-btn:active {
+    transform: scale(.97);
+  }
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sound-btn {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .stat-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    background: var(--card);
+    padding: 10px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .stat-pill strong { color: var(--text); }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    appearance: none;
+    border: 0;
+    background: var(--card);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .q-label { font-size: 13px; color: var(--quiet); }
+  .hint-btn {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .q-main { text-align: center; padding: 2px 0 0; }
+  .q-big {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .q-sub {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--quiet);
+    min-height: 18px;
+  }
+  .opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .opt {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    border-radius: 12px;
+    padding: 14px 12px;
+    min-height: 64px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .opt .main { font-size: 18px; font-weight: 700; }
+  .opt .sub { font-size: 12px; color: var(--quiet); }
+  .opt.correct { background: var(--green-bg); color: var(--green); }
+  .opt.correct .sub { color: var(--green); }
+  .opt.wrong { background: var(--red-bg); color: var(--red); }
+  .opt.wrong .sub { color: var(--red); }
+  .opt.dim { opacity: .45; }
+  .feedback {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    min-height: 52px;
+  }
+  .fb-text { font-size: 14px; line-height: 1.4; }
+  .fb-text strong { display: block; font-size: 14px; }
+  .fb-text span { font-size: 13px; color: var(--quiet); }
+  .btn {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 18px;
+    min-height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .hidden { display: none !important; }
+
+  /* Defense game */
+  .nick-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    padding: 8px 12px;
+    border-radius: 14px;
+  }
+  .nick-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+  .nick-input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 12px;
+    min-height: 40px;
+    border-radius: 10px;
+    outline: none;
+  }
+  .nick-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .def-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .def-hud .hearts { color: var(--red); letter-spacing: 2px; font-size: 15px; }
+  .def-hud .score { color: var(--text); }
+  .def-hud .best { color: var(--quiet); }
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--amber-bg);
+    color: var(--amber);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .arena {
+    position: relative;
+    height: min(230px, 33vh);
+    background: var(--fill);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .danger-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: var(--red);
+    opacity: .45;
+  }
+  .drop {
+    position: absolute;
+    transform: translateX(-50%);
+    background: var(--card);
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgb(0 0 0 / .08);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    will-change: top;
+  }
+  .drop.urgent {
+    background: var(--red-bg);
+    color: var(--red);
+  }
+  .pop-toast {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    color: var(--green);
+    font-size: 15px;
+    font-weight: 700;
+    pointer-events: none;
+    animation: popUp 420ms ease-out forwards;
+  }
+  .lvl-banner {
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    transform: translate(-50%, -50%);
+    background: var(--key);
+    color: var(--on-key);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgb(0 0 0 / .22);
+    animation: lvlPop 1100ms ease-out forwards;
+  }
+  @keyframes lvlPop {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(.9); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+    80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -65%) scale(.98); }
+  }
+  @keyframes popUp {
+    from { opacity: 1; transform: translate(-50%, -40%) scale(1); }
+    to { opacity: 0; transform: translate(-50%, -120%) scale(1.15); }
+  }
+  .arena-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / .55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+    color: #fff;
+  }
+  .arena-overlay h3 { margin: 0; font-size: 20px; }
+  .arena-overlay p { margin: 0; font-size: 13px; opacity: .92; line-height: 1.45; }
+  .save-row {
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    max-width: 280px;
+    margin-top: 2px;
+  }
+  .save-input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: rgb(255 255 255 / .92);
+    color: #111;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 12px;
+    min-height: 44px;
+    border-radius: 12px;
+    outline: none;
+  }
+  .save-msg {
+    font-size: 12px;
+    color: #A7F3D0;
+    min-height: 16px;
+  }
+  .def-input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .def-input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 0 14px;
+    min-height: 48px;
+    border-radius: 12px;
+    outline: none;
+  }
+  .def-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .def-input.shake { box-shadow: 0 0 0 2px var(--red); }
+  .def-tip {
+    font-size: 12px;
+    color: var(--quiet);
+    text-align: center;
+  }
+
+  /* Leaderboard */
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    min-height: 48px;
+  }
+  .rank-row.top1 { background: var(--amber-bg); }
+  .rank-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .rank-num {
+    width: 24px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--quiet);
+    text-align: center;
+  }
+  .rank-row.top1 .rank-num { color: var(--amber); }
+  .rank-name {
+    font-size: 15px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rank-right {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rank-meta {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--quiet);
+    margin-left: 6px;
+  }
+  .rank-empty {
+    text-align: center;
+    padding: 28px 12px;
+    font-size: 14px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+
+  /* Table view */
+  .table-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .table-title { font-size: 16px; font-weight: 700; }
+  .table-sub { font-size: 12px; color: var(--quiet); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .tile {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    color: var(--text);
+    font: inherit;
+    border-radius: 12px;
+    padding: 10px 6px;
+    min-height: 68px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    position: relative;
+    transition: transform 120ms ease-out;
+  }
+  .tile.anchor { background: var(--amber-bg); }
+  .tile.selected { background: var(--key); color: var(--on-key); }
+  .tile .num { font-size: 11px; color: var(--quiet); font-weight: 600; }
+  .tile.selected .num, .tile.selected .ko { color: var(--on-key); opacity: .85; }
+  .tile .sym { font-size: 17px; font-weight: 700; line-height: 1.15; }
+  .tile .ko { font-size: 12px; color: var(--quiet); }
+  .tile .miss-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  .detail-box {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .detail-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .detail-name { font-size: 16px; font-weight: 700; }
+  .detail-pg { font-size: 13px; color: var(--quiet); }
+  .detail-tip { font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  @media (min-width: 720px) {
+    .wrap { max-width: 680px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="seg" role="tablist">
+      <button id="tab-quiz" class="active" type="button">퀴즈</button>
+      <button id="tab-def" type="button">디펜스</button>
+      <button id="tab-rank" type="button">랭킹</button>
+      <button id="tab-table" type="button">암기표</button>
+    </div>
+    <div class="top-right">
+      <button class="sound-btn" id="sound-btn" type="button">🔊</button>
+      <div class="stat-pill">마스터 <strong id="master-val">0</strong>/20</div>
+    </div>
+  </div>
+
+  <!-- 1. QUIZ VIEW -->
+  <div id="view-quiz" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="chips" id="quiz-chips">
+      <button class="chip active" data-mode="num2el" type="button">번호 → 원소</button>
+      <button class="chip" data-mode="el2num" type="button">원소 → 번호</button>
+      <button class="chip" data-mode="miss" type="button">오답 집중<span id="miss-dot" class="dot hidden"></span></button>
+    </div>
+    <div class="chips" id="quiz-style-chips">
+      <button class="chip active" data-qstyle="choice" type="button">4지선다</button>
+      <button class="chip" data-qstyle="type" type="button">직접 입력</button>
+    </div>
+
+    <div class="card">
+      <div class="q-head">
+        <span class="q-label" id="q-label">1~20번 랜덤</span>
+        <button class="hint-btn" id="hint-btn" type="button">기준점 힌트</button>
+      </div>
+      <div class="q-main">
+        <div class="q-big" id="q-big">14번</div>
+        <div class="q-sub" id="q-sub"></div>
+      </div>
+      <div class="opts" id="opts"></div>
+      <form class="def-input-row hidden" id="quiz-type-form" autocomplete="off">
+        <input class="def-input" id="quiz-type-input" type="text" placeholder="기호(Si) 또는 이름(규소)" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button class="btn" type="submit">확인</button>
+      </form>
+      <div class="feedback hidden" id="feedback">
+        <div class="fb-text" id="fb-text"></div>
+        <button class="btn" id="next-btn" type="button">다음</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. DEFENSE GAME VIEW -->
+  <div id="view-def" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="nick-bar">
+      <span class="nick-label">내 닉네임</span>
+      <input class="nick-input" id="nick-top" type="text" maxlength="12" placeholder="친구와 겨룰 닉네임 (예: 홍길동)">
+    </div>
+    <div class="chips" id="def-mode-chips">
+      <button class="chip active" data-dmode="num2el" type="button">숫자 → 기호/이름</button>
+      <button class="chip" data-dmode="el2num" type="button">기호 → 숫자</button>
+    </div>
+    <div class="chips" id="def-speed-chips">
+      <button class="chip" data-speed="slow" type="button">느림</button>
+      <button class="chip active" data-speed="normal" type="button">보통</button>
+      <button class="chip" data-speed="fast" type="button">빠름</button>
+      <button class="chip" data-speed="challenge" type="button">🔥 챌린지</button>
+    </div>
+
+    <div class="card">
+      <div class="def-hud">
+        <span class="hearts" id="def-hearts">♥♥♥</span>
+        <span class="score">점수 <strong id="def-score">0</strong> · <strong id="def-combo">0</strong>콤보</span>
+        <span class="best">최고 <strong id="def-best">0</strong></span>
+      </div>
+      <div class="stage-bar hidden" id="stage-bar">
+        <span id="stage-lvl">Lv.1 · 1~5번</span>
+        <span id="stage-prog">다음 레벨까지 6개</span>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="danger-line"></div>
+        <div class="arena-overlay" id="arena-overlay">
+          <h3 id="ov-title">🎂 원소 디펜스</h3>
+          <p id="ov-desc">내려오는 번호를 보고 원소기호(Si)나 이름(규소)을 입력해 터뜨리세요!</p>
+          <div class="save-row hidden" id="save-row">
+            <input class="save-input" id="save-name" type="text" maxlength="12" placeholder="닉네임 (최대 12자)">
+            <button class="btn" id="save-score-btn" type="button" style="background:#10B981;color:#fff;">랭킹 등록</button>
+          </div>
+          <div class="save-msg hidden" id="save-msg"></div>
+          <button class="btn" id="def-start-btn" type="button" style="background:#fff;color:#111;">시작하기</button>
+        </div>
+      </div>
+
+      <form class="def-input-row" id="def-form" autocomplete="off">
+        <input class="def-input" id="def-input" type="text" placeholder="기호(Si) 또는 이름(규소) 입력" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button class="btn" type="submit">발사</button>
+      </form>
+      <div class="def-tip" id="def-tip">한글 이름·2글자 기호는 치자마자 자동 발사 · 1글자 기호(H, C 등)는 엔터!</div>
+    </div>
+  </div>
+
+  <!-- 3. LEADERBOARD VIEW -->
+  <div id="view-rank" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="chips" id="rank-mode-chips">
+      <button class="chip active" data-rmode="num2el" type="button">숫자 → 기호/이름</button>
+      <button class="chip" data-rmode="el2num" type="button">기호 → 숫자</button>
+    </div>
+    <div class="chips" id="rank-speed-chips">
+      <button class="chip" data-rspeed="slow" type="button">느림</button>
+      <button class="chip active" data-rspeed="normal" type="button">보통</button>
+      <button class="chip" data-rspeed="fast" type="button">빠름</button>
+      <button class="chip" data-rspeed="challenge" type="button">🔥 챌린지</button>
+    </div>
+    <div class="card">
+      <div class="table-head">
+        <div class="table-title" id="rank-title">보통 속도 · 랭킹 TOP 15</div>
+        <div class="table-sub">같은 닉네임은 최고 점수만 기록</div>
+      </div>
+      <div class="rank-list" id="rank-list"></div>
+    </div>
+  </div>
+
+  <!-- 4. TABLE VIEW -->
+  <div id="view-table" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="card">
+      <div class="table-head">
+        <div class="table-title">1~20번 원소 (5개씩 끊기)</div>
+        <div class="table-sub">노랑 = 5의 배수 기준점</div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="detail-box" id="detail-box">
+        <div class="detail-top">
+          <div class="detail-name" id="d-name">1번 수소 (H)</div>
+          <div class="detail-pg" id="d-pg">1주기 1족</div>
+        </div>
+        <div class="detail-tip" id="d-tip">원자번호 1번 · 비금속, 수헬리베붕의 첫 번째!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ELEMENTS = [
+  { n: 1,  s: "H",  k: "수소",     p: 1, g: 1,  tip: "가장 가벼운 비금속 · 1주기 1족 (예외적으로 비금속)" },
+  { n: 2,  s: "He", k: "헬륨",     p: 1, g: 18, tip: "18족 비활성 기체 · 원자가 전자 0 (최외각 전자 2개)" },
+  { n: 3,  s: "Li", k: "리튬",     p: 2, g: 1,  tip: "2주기 1족 알칼리 금속 · Li+ 이온" },
+  { n: 4,  s: "Be", k: "베릴륨",   p: 2, g: 2,  tip: "2주기 2족 · 수헬리베붕의 4번" },
+  { n: 5,  s: "B",  k: "붕소",     p: 2, g: 13, tip: "5번 기준점! (수헬리베붕) · 2주기 13족" },
+  { n: 6,  s: "C",  k: "탄소",     p: 2, g: 14, tip: "5번(붕소) 바로 다음 6번 · 공유결합 4개" },
+  { n: 7,  s: "N",  k: "질소",     p: 2, g: 15, tip: "5번(붕소)+2 · 공기 중 78%, 삼중결합 N₂" },
+  { n: 8,  s: "O",  k: "산소",     p: 2, g: 16, tip: "10번(네온)-2 · 산화수 주로 -2" },
+  { n: 9,  s: "F",  k: "플루오린", p: 2, g: 17, tip: "10번(네온) 바로 앞 · 전기음성도 최대(4.0)" },
+  { n: 10, s: "Ne", k: "네온",     p: 2, g: 18, tip: "10번 기준점! (탄질산플네) · 2주기 18족" },
+  { n: 11, s: "Na", k: "나트륨",   p: 3, g: 1,  tip: "10번(네온) 바로 다음 · 3주기 1족 알칼리 금속" },
+  { n: 12, s: "Mg", k: "마그네슘", p: 3, g: 2,  tip: "3주기 2족 · Mg²⁺ 이온" },
+  { n: 13, s: "Al", k: "알루미늄", p: 3, g: 13, tip: "3주기 13족 · Al³⁺ 이온" },
+  { n: 14, s: "Si", k: "규소",     p: 3, g: 14, tip: "15번(인) 바로 앞 · 반도체·지각 원소" },
+  { n: 15, s: "P",  k: "인",       p: 3, g: 15, tip: "15번 기준점! (나마알규인) · 3주기 15족" },
+  { n: 16, s: "S",  k: "황",       p: 3, g: 16, tip: "15번(인) 바로 다음 · 산소와 같은 16족" },
+  { n: 17, s: "Cl", k: "염소",     p: 3, g: 17, tip: "15번(인)+2 · 대표적인 17족 할로젠(Cl⁻)" },
+  { n: 18, s: "Ar", k: "아르곤",   p: 3, g: 18, tip: "20번(칼슘)-2 · 3주기 18족 비활성 기체" },
+  { n: 19, s: "K",  k: "칼륨",     p: 4, g: 1,  tip: "20번(칼슘) 바로 앞 · 4주기 1족 알칼리 금속" },
+  { n: 20, s: "Ca", k: "칼슘",     p: 4, g: 2,  tip: "20번 기준점! (황염아칼칼) · 4주기 2족 Ca²⁺" }
+];
+
+const ANCHORS = [5, 10, 15, 20];
+let mode = "num2el";
+let qStyle = "choice"; // choice | type
+let current = null;
+let locked = false;
+let selectedTile = 1;
+
+/* ---------- SOUND & HAPTICS ---------- */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let soundOn = sessionStorage.getItem("sound_on") !== "0";
+
+function updateSoundBtn() {
+  document.getElementById("sound-btn").textContent = soundOn ? "🔊" : "🔇";
+}
+document.getElementById("sound-btn").addEventListener("click", () => {
+  soundOn = !soundOn;
+  sessionStorage.setItem("sound_on", soundOn ? "1" : "0");
+  updateSoundBtn();
+  if (soundOn) playTone(587, 0.08, "sine", 0.08);
+});
+
+function playTone(freq, dur, type, vol) {
+  if (!soundOn || !AudioCtx) return;
+  try {
+    if (!audioCtx) audioCtx = new AudioCtx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol || 0.1, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (_) {}
+}
+
+function sfxPop(combo) {
+  const base = 480 + Math.min(8, combo) * 45;
+  playTone(base, 0.07, "triangle", 0.12);
+  setTimeout(() => playTone(base * 1.33, 0.09, "triangle", 0.1), 45);
+  if (navigator.vibrate) navigator.vibrate(16);
+}
+
+function sfxLevelUp() {
+  playTone(523, 0.08, "triangle", 0.12);
+  setTimeout(() => playTone(659, 0.08, "triangle", 0.12), 70);
+  setTimeout(() => playTone(784, 0.14, "triangle", 0.13), 140);
+  if (navigator.vibrate) navigator.vibrate([18, 25, 25]);
+}
+
+function sfxMiss() {
+  playTone(170, 0.14, "sawtooth", 0.08);
+  setTimeout(() => playTone(120, 0.18, "sawtooth", 0.07), 90);
+  if (navigator.vibrate) navigator.vibrate([25, 25, 25]);
+}
+
+/* ---------- STATE ---------- */
+function getState(n) { return localStorage.getItem("el_" + n) || "new"; }
+function setState(n, val) { localStorage.setItem("el_" + n, val); }
+function getStreak() { return Number(localStorage.getItem("streak") || "0"); }
+function setStreak(v) { localStorage.setItem("streak", String(v)); }
+
+function updateStats() {
+  let okCount = 0;
+  let missCount = 0;
+  for (const el of ELEMENTS) {
+    const st = getState(el.n);
+    if (st === "ok") okCount++;
+    if (st === "miss") missCount++;
+  }
+  document.getElementById("master-val").textContent = okCount;
+  document.getElementById("miss-dot").classList.toggle("hidden", missCount === 0);
+}
+
+function getAnchorHint(n) {
+  let best = ELEMENTS[0];
+  let bestDist = Math.abs(n - 1);
+  for (const a of ANCHORS) {
+    const d = Math.abs(n - a);
+    if (d < bestDist) { bestDist = d; best = ELEMENTS[a - 1]; }
+  }
+  if (bestDist === 0) return `기준점 자체! (${best.n}번 ${best.k})`;
+  const dir = n > best.n ? `뒤로 ${n - best.n}칸` : `앞으로 ${best.n - n}칸`;
+  return `기준점 ${best.n}번 ${best.k}(${best.s})에서 ${dir}`;
+}
+
+/* ---------- QUIZ ---------- */
+function pickQuestion() {
+  locked = false;
+  document.getElementById("feedback").classList.add("hidden");
+  document.getElementById("q-sub").textContent = "";
+
+  let pool = ELEMENTS;
+  if (mode === "miss") {
+    const missed = ELEMENTS.filter(e => getState(e.n) === "miss");
+    pool = missed.length ? missed : ELEMENTS;
+    document.getElementById("q-label").textContent = missed.length
+      ? `오답 집중 (${missed.length}개 남음)` : "오답 없음 · 전체 랜덤";
+  } else {
+    document.getElementById("q-label").textContent = "1~20번 랜덤";
+  }
+
+  let next = pool[Math.floor(Math.random() * pool.length)];
+  if (current && pool.length > 1 && next.n === current.n) {
+    next = pool[(pool.indexOf(next) + 1) % pool.length];
+  }
+  current = next;
+
+  const askNum = mode === "num2el" || (mode === "miss" && Math.random() < 0.6);
+  current._askNum = askNum;
+  document.getElementById("q-big").textContent = askNum
+    ? `${current.n}번` : `${current.k} (${current.s})`;
+
+  const distractors = ELEMENTS
+    .filter(e => e.n !== current.n)
+    .sort((a, b) => Math.abs(a.n - current.n) - Math.abs(b.n - current.n))
+    .slice(0, 7).sort(() => Math.random() - 0.5).slice(0, 3);
+
+  const choices = [current, ...distractors].sort(() => Math.random() - 0.5);
+  const optsEl = document.getElementById("opts");
+  const typeForm = document.getElementById("quiz-type-form");
+  const typeInp = document.getElementById("quiz-type-input");
+  optsEl.innerHTML = "";
+
+  if (qStyle === "type") {
+    optsEl.classList.add("hidden");
+    typeForm.classList.remove("hidden");
+    typeInp.value = "";
+    typeInp.readOnly = false;
+    typeInp.inputMode = askNum ? "text" : "numeric";
+    typeInp.placeholder = askNum ? "기호(Si) 또는 이름(규소) 입력" : "원자번호 숫자 입력 (예: 14)";
+    typeInp.focus();
+    return;
+  }
+
+  typeForm.classList.add("hidden");
+  optsEl.classList.remove("hidden");
+  for (const ch of choices) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt";
+    btn.dataset.n = String(ch.n);
+    btn.innerHTML = askNum
+      ? `<span class="main">${ch.s}</span><span class="sub">${ch.k}</span>`
+      : `<span class="main">${ch.n}번</span><span class="sub">${ch.p}주기 ${ch.g}족</span>`;
+    btn.addEventListener("click", () => answer(ch, btn));
+    optsEl.appendChild(btn);
+  }
+}
+
+function submitQuizType(raw) {
+  if (locked) {
+    pickQuestion();
+    return;
+  }
+  const val = raw.trim();
+  if (!val) return;
+  let isRight = false;
+  if (current._askNum) {
+    const low = val.toLowerCase();
+    isRight = current.s.toLowerCase() === low || current.k === val;
+  } else {
+    isRight = /^\d+$/.test(val) && Number(val) === current.n;
+  }
+  locked = true;
+  if (isRight) {
+    setState(current.n, "ok");
+    setStreak(getStreak() + 1);
+    sfxPop(getStreak());
+  } else {
+    setState(current.n, "miss");
+    setStreak(0);
+    sfxMiss();
+  }
+  updateStats();
+  renderTable();
+
+  const fbText = document.getElementById("fb-text");
+  fbText.innerHTML = isRight
+    ? `<strong>정답! ${current.n}번 ${current.k} (${current.s})</strong><span>엔터 한 번 더 치면 다음 문제!</span>`
+    : `<strong>오답! 정답은 ${current.n}번 ${current.k} (${current.s})</strong><span>${current.p}주기 ${current.g}족 · 엔터 치면 다음!</span>`;
+  document.getElementById("feedback").classList.remove("hidden");
+  document.getElementById("quiz-type-input").focus();
+}
+
+function answer(choice, btn) {
+  if (locked) return;
+  locked = true;
+  const isRight = choice.n === current.n;
+  for (const b of document.querySelectorAll(".opt")) {
+    const bn = Number(b.dataset.n);
+    if (bn === current.n) b.classList.add("correct");
+    else if (b === btn && !isRight) b.classList.add("wrong");
+    else b.classList.add("dim");
+  }
+  if (isRight) {
+    setState(current.n, "ok");
+    setStreak(getStreak() + 1);
+    sfxPop(getStreak());
+  } else {
+    setState(current.n, "miss");
+    setStreak(0);
+    sfxMiss();
+  }
+  updateStats();
+  renderTable();
+
+  const fbText = document.getElementById("fb-text");
+  fbText.innerHTML = isRight
+    ? `<strong>정답! ${current.n}번 ${current.k} (${current.s})</strong><span>${current.p}주기 ${current.g}족 · ${current.tip}</span>`
+    : `<strong>정답은 ${current.n}번 ${current.k} (${current.s})</strong><span>${current.p}주기 ${current.g}족 · ${current.tip}</span>`;
+  document.getElementById("feedback").classList.remove("hidden");
+}
+
+/* ---------- DEFENSE GAME ---------- */
+let dMode = "num2el";
+let dSpeed = "normal";
+let defRunning = false;
+let defRaf = null;
+let defLastTs = 0;
+let defSpawnTimer = 0;
+let defLives = 3;
+let defScore = 0;
+let defCombo = 0;
+let defMaxCombo = 0;
+let defLevel = 1;
+let defHitsInLevel = 0;
+let drops = [];
+
+const HITS_PER_LEVEL = 6;
+const SPEEDS = {
+  slow:      { vy: 28, spawnMs: 2600, maxDrops: 3, label: "느림" },
+  normal:    { vy: 42, spawnMs: 2000, maxDrops: 4, label: "보통" },
+  fast:      { vy: 62, spawnMs: 1450, maxDrops: 5, label: "빠름" },
+  challenge: { vy: 28, spawnMs: 2200, maxDrops: 3, label: "🔥 챌린지" }
+};
+
+function getChallengeRange(lvl) {
+  if (lvl === 1) return 5;
+  if (lvl === 2) return 10;
+  if (lvl === 3) return 15;
+  return 20;
+}
+
+function getChallengeCfg(lvl) {
+  return {
+    vy: 28 + (lvl - 1) * 8,
+    spawnMs: Math.max(950, 2200 - (lvl - 1) * 210),
+    maxDrops: Math.min(6, 2 + Math.ceil(lvl / 2))
+  };
+}
+
+function getBest(m, s) { return Number(localStorage.getItem(`best_${m}_${s}`) || "0"); }
+function setBest(m, s, val) { localStorage.setItem(`best_${m}_${s}`, String(val)); }
+
+const nickTop = document.getElementById("nick-top");
+const saveName = document.getElementById("save-name");
+nickTop.value = sessionStorage.getItem("player_name") || "";
+nickTop.addEventListener("input", () => {
+  sessionStorage.setItem("player_name", nickTop.value.trim());
+  saveName.value = nickTop.value;
+});
+saveName.addEventListener("input", () => {
+  sessionStorage.setItem("player_name", saveName.value.trim());
+  nickTop.value = saveName.value;
+});
+
+function updateDefHud() {
+  document.getElementById("def-hearts").textContent = "♥".repeat(Math.max(0, defLives)) + "♡".repeat(Math.max(0, 3 - defLives));
+  document.getElementById("def-score").textContent = defScore;
+  document.getElementById("def-combo").textContent = defCombo;
+  document.getElementById("def-best").textContent = getBest(dMode, dSpeed);
+
+  const stageBar = document.getElementById("stage-bar");
+  if (dSpeed === "challenge") {
+    stageBar.classList.remove("hidden");
+    const maxN = getChallengeRange(defLevel);
+    const left = HITS_PER_LEVEL - defHitsInLevel;
+    document.getElementById("stage-lvl").textContent = `Lv.${defLevel} · 1~${maxN}번`;
+    document.getElementById("stage-prog").textContent = `다음 레벨까지 ${left}개`;
+  } else {
+    stageBar.classList.add("hidden");
+  }
+}
+
+function configureDefInput() {
+  const inp = document.getElementById("def-input");
+  const tip = document.getElementById("def-tip");
+  const ovDesc = document.getElementById("ov-desc");
+  if (dMode === "num2el") {
+    inp.inputMode = "text";
+    inp.placeholder = "기호(Si) 또는 이름(규소) 입력";
+    tip.textContent = "한글 이름·2글자 기호는 치자마자 자동 발사 · 1글자 기호(H, C 등)는 엔터!";
+    ovDesc.textContent = dSpeed === "challenge"
+      ? "Lv.1(1~5번)부터 시작해 6개 맞힐 때마다 레벨업! (레벨업 시 하트 1개 회복)"
+      : "내려오는 번호를 보고 원소기호(Si)나 이름(규소)을 입력해 터뜨리세요!";
+  } else {
+    inp.inputMode = "numeric";
+    inp.placeholder = "원자번호 숫자 입력 (예: 14)";
+    tip.textContent = "두 자릿수(10~20)는 치자마자 자동 발사 · 한 자릿수(1~9)는 엔터 또는 발사!";
+    ovDesc.textContent = dSpeed === "challenge"
+      ? "Lv.1(1~5번)부터 시작해 6개 맞힐 때마다 레벨업! (레벨업 시 하트 1개 회복)"
+      : "내려오는 원소기호(Si · 규소)를 보고 원자번호 숫자를 입력해 터뜨리세요!";
+  }
+  updateDefHud();
+}
+
+function clearDrops() {
+  for (const d of drops) d.elNode.remove();
+  drops = [];
+}
+
+function stopDefense(gameOver) {
+  defRunning = false;
+  if (defRaf) cancelAnimationFrame(defRaf);
+  defRaf = null;
+  clearDrops();
+  const ov = document.getElementById("arena-overlay");
+  const saveRow = document.getElementById("save-row");
+  const saveMsg = document.getElementById("save-msg");
+  const saveBtn = document.getElementById("save-score-btn");
+  saveMsg.classList.add("hidden");
+  saveMsg.textContent = "";
+
+  if (gameOver) {
+    document.getElementById("ov-title").textContent = `게임 종료! ${defScore}점`;
+    document.getElementById("ov-desc").textContent = dSpeed === "challenge"
+      ? `도달 Lv.${defLevel} · 최고 콤보 ${defMaxCombo} · 개인 최고 ${getBest(dMode, dSpeed)}점`
+      : `${SPEEDS[dSpeed].label} 속도 · 최고 콤보 ${defMaxCombo} · 개인 최고 ${getBest(dMode, dSpeed)}점`;
+    document.getElementById("def-start-btn").textContent = "다시 하기";
+    if (defScore > 0) {
+      saveRow.classList.remove("hidden");
+      saveBtn.disabled = false;
+      saveBtn.textContent = "랭킹 등록";
+      saveName.value = sessionStorage.getItem("player_name") || nickTop.value || "";
+    } else {
+      saveRow.classList.add("hidden");
+    }
+  } else {
+    document.getElementById("ov-title").textContent = dSpeed === "challenge" ? "🔥 챌린지 모드" : "🎂 원소 디펜스";
+    configureDefInput();
+    saveRow.classList.add("hidden");
+    document.getElementById("def-start-btn").textContent = "시작하기";
+  }
+  ov.classList.remove("hidden");
+}
+
+function showLevelBanner(lvl) {
+  const arena = document.getElementById("arena");
+  const b = document.createElement("div");
+  b.className = "lvl-banner";
+  const maxN = getChallengeRange(lvl);
+  b.textContent = lvl <= 4 ? `LEVEL UP! Lv.${lvl} (1~${maxN}번)` : `LEVEL UP! Lv.${lvl} (속도 UP!)`;
+  arena.appendChild(b);
+  setTimeout(() => b.remove(), 1150);
+}
+
+function spawnDrop() {
+  const arena = document.getElementById("arena");
+  const w = arena.clientWidth || 320;
+  const maxN = dSpeed === "challenge" ? getChallengeRange(defLevel) : 20;
+  const pool = ELEMENTS.slice(0, maxN);
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  const node = document.createElement("div");
+  node.className = "drop";
+  node.textContent = dMode === "num2el" ? `🎂 ${item.n}번` : `🎂 ${item.s} · ${item.k}`;
+  const x = 58 + Math.random() * Math.max(40, w - 116);
+  node.style.left = x + "px";
+  node.style.top = "-28px";
+  arena.appendChild(node);
+  drops.push({ item, x, y: -28, elNode: node });
+}
+
+function startDefense() {
+  clearDrops();
+  defLives = 3;
+  defScore = 0;
+  defCombo = 0;
+  defMaxCombo = 0;
+  defLevel = 1;
+  defHitsInLevel = 0;
+  defSpawnTimer = 9999;
+  defRunning = true;
+  updateDefHud();
+  document.getElementById("arena-overlay").classList.add("hidden");
+  const inp = document.getElementById("def-input");
+  inp.value = "";
+  inp.focus();
+  defLastTs = performance.now();
+  defRaf = requestAnimationFrame(defLoop);
+}
+
+function defLoop(ts) {
+  if (!defRunning) return;
+  const dt = Math.min(0.1, (ts - defLastTs) / 1000);
+  defLastTs = ts;
+
+  const cfg = dSpeed === "challenge" ? getChallengeCfg(defLevel) : SPEEDS[dSpeed];
+  const arena = document.getElementById("arena");
+  const limitY = (arena.clientHeight || 290) - 36;
+  const speedBoost = dSpeed === "challenge" ? 1 : (1 + Math.min(0.65, defScore * 0.004));
+
+  defSpawnTimer += dt * 1000;
+  if (defSpawnTimer >= cfg.spawnMs && drops.length < cfg.maxDrops) {
+    defSpawnTimer = 0;
+    spawnDrop();
+  }
+
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i];
+    d.y += cfg.vy * speedBoost * dt;
+    d.elNode.style.top = d.y + "px";
+    d.elNode.classList.toggle("urgent", d.y > limitY * 0.72);
+
+    if (d.y >= limitY) {
+      d.elNode.remove();
+      drops.splice(i, 1);
+      setState(d.item.n, "miss");
+      defLives--;
+      defCombo = 0;
+      sfxMiss();
+      updateDefHud();
+      updateStats();
+      renderTable();
+      if (defLives <= 0) {
+        stopDefense(true);
+        return;
+      }
+    }
+  }
+  defRaf = requestAnimationFrame(defLoop);
+}
+
+function showPop(x, y, text) {
+  const arena = document.getElementById("arena");
+  const t = document.createElement("div");
+  t.className = "pop-toast";
+  t.style.left = x + "px";
+  t.style.top = Math.max(24, y) + "px";
+  t.textContent = text;
+  arena.appendChild(t);
+  setTimeout(() => t.remove(), 450);
+}
+
+function tryPop(raw, isAuto) {
+  if (!defRunning) return false;
+  const val = raw.trim();
+  if (!val) return false;
+
+  let matchIdx = -1;
+  let bestY = -999;
+
+  for (let i = 0; i < drops.length; i++) {
+    const item = drops[i].item;
+    let matched = false;
+    if (dMode === "num2el") {
+      const low = val.toLowerCase();
+      if (isAuto) {
+        if ((item.s.length >= 2 && item.s.toLowerCase() === low) || item.k === val) matched = true;
+      } else {
+        if (item.s.toLowerCase() === low || item.k === val) matched = true;
+      }
+    } else {
+      const num = Number(val);
+      if (/^\d+$/.test(val)) {
+        if (isAuto) {
+          if (val.length >= 2 && item.n === num) matched = true;
+        } else {
+          if (item.n === num) matched = true;
+        }
+      }
+    }
+    if (matched && drops[i].y > bestY) {
+      bestY = drops[i].y;
+      matchIdx = i;
+    }
+  }
+
+  if (matchIdx >= 0) {
+    const d = drops[matchIdx];
+    defCombo++;
+    if (defCombo > defMaxCombo) defMaxCombo = defCombo;
+    let pts = 10 + Math.min(20, (defCombo - 1) * 2);
+    if (dSpeed === "challenge") {
+      pts = 50 + defLevel * 30 + Math.min(300, (defCombo - 1) * 15);
+    }
+    showPop(d.x, d.y, `+${pts}`);
+    d.elNode.remove();
+    drops.splice(matchIdx, 1);
+    defScore += pts;
+    setState(d.item.n, "ok");
+
+    if (dSpeed === "challenge") {
+      defHitsInLevel++;
+      if (defHitsInLevel >= HITS_PER_LEVEL) {
+        defLevel++;
+        defHitsInLevel = 0;
+        const lvlBonus = defLevel * 200;
+        defScore += lvlBonus;
+        if (defLives < 3) defLives++;
+        showLevelBanner(defLevel);
+        showPop((document.getElementById("arena").clientWidth || 320) / 2, 90, `CLEAR +${lvlBonus}`);
+        sfxLevelUp();
+      } else {
+        sfxPop(defCombo);
+      }
+    } else {
+      sfxPop(defCombo);
+    }
+    if (defScore > getBest(dMode, dSpeed)) setBest(dMode, dSpeed, defScore);
+
+    updateDefHud();
+    updateStats();
+    renderTable();
+    document.getElementById("def-input").value = "";
+    return true;
+  }
+  return false;
+}
+
+document.getElementById("def-input").addEventListener("input", (e) => {
+  tryPop(e.target.value, true);
+});
+
+document.getElementById("def-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("def-input");
+  if (!tryPop(inp.value, false)) {
+    inp.classList.add("shake");
+    setTimeout(() => inp.classList.remove("shake"), 220);
+  }
+  inp.focus();
+});
+
+document.getElementById("def-start-btn").addEventListener("click", startDefense);
+
+/* ---------- LEADERBOARD ---------- */
+const SUPABASE_URL = "https://unvfrzonjrnhkugyolgb.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_vaAz_1GKzleoioknBGzs2w_RIWBg2HT";
+const SUPABASE_HEADERS = {
+  apikey: SUPABASE_ANON_KEY,
+  Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+};
+const BOARD_LIMIT = 15;
+
+let boardsData = {};
+let rankMode = "num2el";
+let rankSpeed = "normal";
+
+function renderLeaderboard() {
+  document.getElementById("rank-title").textContent = `${SPEEDS[rankSpeed].label} · 랭킹 TOP 15`;
+  const listEl = document.getElementById("rank-list");
+  listEl.innerHTML = "";
+  const rows = boardsData[`${rankMode}_${rankSpeed}`] || [];
+  if (!rows.length) {
+    const empty = document.createElement("div");
+    empty.className = "rank-empty";
+    empty.textContent = "아직 등록된 점수가 없어요. 디펜스 게임에서 첫 1등을 찍어 보세요!";
+    listEl.appendChild(empty);
+    return;
+  }
+  rows.forEach((r, idx) => {
+    const row = document.createElement("div");
+    row.className = "rank-row" + (idx === 0 ? " top1" : "");
+
+    const left = document.createElement("div");
+    left.className = "rank-left";
+
+    const num = document.createElement("span");
+    num.className = "rank-num";
+    num.textContent = idx === 0 ? "👑" : `${idx + 1}`;
+
+    const name = document.createElement("span");
+    name.className = "rank-name";
+    name.textContent = r.name;
+
+    left.appendChild(num);
+    left.appendChild(name);
+
+    const right = document.createElement("div");
+    right.className = "rank-right";
+    const sc = document.createElement("span");
+    sc.textContent = `${r.score}점`;
+    const meta = document.createElement("span");
+    meta.className = "rank-meta";
+    meta.textContent = rankSpeed === "challenge"
+      ? `Lv.${r.level || 1} · ${r.combo}콤보`
+      : `${r.combo}콤보`;
+    right.appendChild(sc);
+    right.appendChild(meta);
+
+    row.appendChild(left);
+    row.appendChild(right);
+    listEl.appendChild(row);
+  });
+}
+
+async function refreshBoard() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/scores_v2?select=name,mode,speed,score,combo,level&order=score.desc,level.desc,combo.desc,id.asc`,
+      { headers: SUPABASE_HEADERS }
+    );
+    if (!res.ok) return;
+    const rows = await res.json();
+    const grouped = {};
+    for (const r of rows) {
+      const key = `${r.mode}_${r.speed}`;
+      if (!grouped[key]) grouped[key] = [];
+      if (grouped[key].length < BOARD_LIMIT) grouped[key].push(r);
+    }
+    boardsData = grouped;
+    renderLeaderboard();
+  } catch (_) {}
+}
+
+document.getElementById("save-score-btn").addEventListener("click", async () => {
+  const msgEl = document.getElementById("save-msg");
+  const btn = document.getElementById("save-score-btn");
+  const name = saveName.value.trim();
+  if (!name) {
+    msgEl.textContent = "닉네임을 입력해 주세요!";
+    msgEl.classList.remove("hidden");
+    saveName.focus();
+    return;
+  }
+  sessionStorage.setItem("player_name", name);
+  nickTop.value = name;
+  btn.disabled = true;
+  btn.textContent = "저장 중...";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_score`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...SUPABASE_HEADERS },
+      body: JSON.stringify({
+        p_name: name,
+        p_mode: dMode,
+        p_speed: dSpeed,
+        p_score: defScore,
+        p_combo: defMaxCombo,
+        p_level: defLevel
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data && data.ok) {
+      await refreshBoard();
+      btn.textContent = "등록됨";
+      msgEl.textContent = data.is_new_best ? "랭킹에 새 기록이 등록됐어요!" : "기존 최고 점수가 더 높아서 유지됐어요!";
+      msgEl.classList.remove("hidden");
+    } else {
+      btn.disabled = false;
+      btn.textContent = "랭킹 등록";
+      msgEl.textContent = "저장에 실패했어요. 다시 눌러 주세요.";
+      msgEl.classList.remove("hidden");
+    }
+  } catch (_) {
+    btn.disabled = false;
+    btn.textContent = "랭킹 등록";
+    msgEl.textContent = "네트워크 연결을 확인하고 다시 시도해 주세요.";
+    msgEl.classList.remove("hidden");
+  }
+});
+
+for (const c of document.querySelectorAll("#def-mode-chips .chip")) {
+  c.addEventListener("click", () => {
+    for (const x of document.querySelectorAll("#def-mode-chips .chip")) x.classList.remove("active");
+    c.classList.add("active");
+    dMode = c.dataset.dmode;
+    stopDefense(false);
+    configureDefInput();
+  });
+}
+
+for (const c of document.querySelectorAll("#def-speed-chips .chip")) {
+  c.addEventListener("click", () => {
+    for (const x of document.querySelectorAll("#def-speed-chips .chip")) x.classList.remove("active");
+    c.classList.add("active");
+    dSpeed = c.dataset.speed;
+    stopDefense(false);
+    updateDefHud();
+  });
+}
+
+for (const c of document.querySelectorAll("#rank-mode-chips .chip")) {
+  c.addEventListener("click", () => {
+    for (const x of document.querySelectorAll("#rank-mode-chips .chip")) x.classList.remove("active");
+    c.classList.add("active");
+    rankMode = c.dataset.rmode;
+    renderLeaderboard();
+  });
+}
+
+for (const c of document.querySelectorAll("#rank-speed-chips .chip")) {
+  c.addEventListener("click", () => {
+    for (const x of document.querySelectorAll("#rank-speed-chips .chip")) x.classList.remove("active");
+    c.classList.add("active");
+    rankSpeed = c.dataset.rspeed;
+    renderLeaderboard();
+  });
+}
+
+/* ---------- TABLE VIEW ---------- */
+function renderTable() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+  for (const el of ELEMENTS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tile";
+    if (ANCHORS.includes(el.n)) btn.classList.add("anchor");
+    if (el.n === selectedTile) btn.classList.add("selected");
+    const miss = getState(el.n) === "miss";
+    btn.innerHTML = `
+      ${miss ? '<span class="miss-dot"></span>' : ''}
+      <span class="num">${el.n}</span>
+      <span class="sym">${el.s}</span>
+      <span class="ko">${el.k}</span>
+    `;
+    btn.addEventListener("click", () => {
+      selectedTile = el.n;
+      renderTable();
+      showDetail(el);
+    });
+    grid.appendChild(btn);
+  }
+}
+
+function showDetail(el) {
+  document.getElementById("d-name").textContent = `${el.n}번 ${el.k} (${el.s})`;
+  document.getElementById("d-pg").textContent = `${el.p}주기 ${el.g}족`;
+  document.getElementById("d-tip").textContent = el.tip;
+}
+
+document.getElementById("hint-btn").addEventListener("click", () => {
+  if (!current) return;
+  document.getElementById("q-sub").textContent = current._askNum
+    ? getAnchorHint(current.n)
+    : `${current.p}주기 ${current.g}족 원소예요`;
+});
+
+document.getElementById("next-btn").addEventListener("click", pickQuestion);
+
+document.getElementById("quiz-type-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  submitQuizType(document.getElementById("quiz-type-input").value);
+});
+
+for (const chip of document.querySelectorAll("#quiz-chips .chip")) {
+  chip.addEventListener("click", () => {
+    for (const c of document.querySelectorAll("#quiz-chips .chip")) c.classList.remove("active");
+    chip.classList.add("active");
+    mode = chip.dataset.mode;
+    pickQuestion();
+  });
+}
+
+for (const chip of document.querySelectorAll("#quiz-style-chips .chip")) {
+  chip.addEventListener("click", () => {
+    for (const c of document.querySelectorAll("#quiz-style-chips .chip")) c.classList.remove("active");
+    chip.classList.add("active");
+    qStyle = chip.dataset.qstyle;
+    pickQuestion();
+  });
+}
+
+function switchTab(tab) {
+  if (tab !== "def" && defRunning) stopDefense(false);
+  document.getElementById("tab-quiz").classList.toggle("active", tab === "quiz");
+  document.getElementById("tab-def").classList.toggle("active", tab === "def");
+  document.getElementById("tab-rank").classList.toggle("active", tab === "rank");
+  document.getElementById("tab-table").classList.toggle("active", tab === "table");
+  document.getElementById("view-quiz").classList.toggle("hidden", tab !== "quiz");
+  document.getElementById("view-def").classList.toggle("hidden", tab !== "def");
+  document.getElementById("view-rank").classList.toggle("hidden", tab !== "rank");
+  document.getElementById("view-table").classList.toggle("hidden", tab !== "table");
+  if (tab === "rank") refreshBoard();
+}
+
+document.getElementById("tab-quiz").addEventListener("click", () => switchTab("quiz"));
+document.getElementById("tab-def").addEventListener("click", () => switchTab("def"));
+document.getElementById("tab-rank").addEventListener("click", () => switchTab("rank"));
+document.getElementById("tab-table").addEventListener("click", () => switchTab("table"));
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") refreshBoard();
+});
+
+updateSoundBtn();
+updateStats();
+configureDefInput();
+renderLeaderboard();
+renderTable();
+showDetail(ELEMENTS[0]);
+pickQuestion();
+refreshBoard();
+</script>
+</body>
+</html>
