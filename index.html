@@ -996,6 +996,8 @@ let defHitsInLevel = 0;
 let defPhase = 1;
 let defPhaseSpawned = 0;
 let defPhaseDone = 0;
+let defBreakUntil = 0;
+let defBreakLastSec = 0;
 let drops = [];
 
 const HITS_PER_LEVEL = 6;
@@ -1098,6 +1100,10 @@ function setDefSetupVisible(show) {
 
 function stopDefense(gameOver, allClear = false) {
   defRunning = false;
+  defBreakUntil = 0;
+  defBreakLastSec = 0;
+  const oldBreak = document.getElementById("break-banner");
+  if (oldBreak) oldBreak.remove();
   setDefSetupVisible(true);
   if (defRaf) cancelAnimationFrame(defRaf);
   defRaf = null;
@@ -1144,6 +1150,19 @@ function showPhaseBanner(phase) {
   setTimeout(() => b.remove(), 1250);
 }
 
+function updateBreakBanner(secLeft, nextPhase) {
+  const arena = document.getElementById("arena");
+  let b = document.getElementById("break-banner");
+  if (!b) {
+    b = document.createElement("div");
+    b.id = "break-banner";
+    b.className = "lvl-banner";
+    arena.appendChild(b);
+  }
+  const nextLabel = PHASE_MULT[nextPhase].label;
+  b.textContent = `☕ 잠깐 휴식! ${secLeft}초 후 ${nextLabel}`;
+}
+
 function advancePhaseCheck() {
   defPhaseDone++;
   if (defPhaseDone < PHASE_SIZE) {
@@ -1154,8 +1173,10 @@ function advancePhaseCheck() {
     defPhase++;
     defPhaseSpawned = 0;
     defPhaseDone = 0;
+    defBreakUntil = performance.now() + 5000;
+    defBreakLastSec = 5;
     defSpawnTimer = 9999;
-    showPhaseBanner(defPhase);
+    updateBreakBanner(5, defPhase);
     sfxLevelUp();
     updateDefHud();
     return false;
@@ -1207,6 +1228,8 @@ function startDefense() {
   defPhase = 1;
   defPhaseSpawned = 0;
   defPhaseDone = 0;
+  defBreakUntil = 0;
+  defBreakLastSec = 0;
   defSpawnTimer = 9999;
   defRunning = true;
   setDefSetupVisible(false);
@@ -1227,6 +1250,24 @@ function defLoop(ts) {
   if (!defRunning) return;
   const dt = Math.min(0.1, (ts - defLastTs) / 1000);
   defLastTs = ts;
+
+  if (defBreakUntil > 0) {
+    const remMs = defBreakUntil - ts;
+    if (remMs > 0) {
+      const sec = Math.ceil(remMs / 1000);
+      if (sec !== defBreakLastSec) {
+        defBreakLastSec = sec;
+        updateBreakBanner(sec, defPhase);
+      }
+      defRaf = requestAnimationFrame(defLoop);
+      return;
+    }
+    defBreakUntil = 0;
+    defBreakLastSec = 0;
+    const oldBreak = document.getElementById("break-banner");
+    if (oldBreak) oldBreak.remove();
+    showPhaseBanner(defPhase);
+  }
 
   const cfg = dSpeed === "challenge" ? getChallengeCfg(defLevel) : SPEEDS[dSpeed];
   const pm = PHASE_MULT[defPhase];
@@ -1347,11 +1388,16 @@ function tryPop(raw, isAuto) {
 
   if (matchIdx >= 0) {
     const d = drops[matchIdx];
+    const arenaEl = document.getElementById("arena");
+    const limitY = (arenaEl.clientHeight || 205) - 36;
+    const progress = Math.max(0, Math.min(1, (d.y + 28) / (limitY + 28)));
+    const speedRatio = 1 - progress;
+
     defCombo++;
     if (defCombo > defMaxCombo) defMaxCombo = defCombo;
-    let pts = 10 + Math.min(20, (defCombo - 1) * 2);
+    let pts = 10 + Math.round(speedRatio * 15) + Math.min(40, (defCombo - 1) * 4);
     if (dSpeed === "challenge") {
-      pts = 50 + defLevel * 30 + Math.min(300, (defCombo - 1) * 15);
+      pts = 50 + defLevel * 30 + Math.round(speedRatio * 80) + Math.min(400, (defCombo - 1) * 20);
     }
     throwCake(d.x, d.y, pts);
     d.elNode.remove();
