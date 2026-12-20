@@ -1219,7 +1219,7 @@ function spawnDrop() {
   const item = pool[Math.floor(Math.random() * pool.length)];
   const node = document.createElement("div");
   node.className = "drop";
-  node.textContent = dMode === "num2el" ? `🎂 ${item.n}번` : `🎂 ${item.s} · ${item.k}`;
+  node.textContent = dMode === "num2el" ? `⚛️ ${item.n}번` : `⚛️ ${item.s} · ${item.k}`;
   const x = 58 + Math.random() * Math.max(40, w - 116);
   node.style.left = x + "px";
   node.style.top = "-28px";
