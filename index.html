@@ -1395,9 +1395,9 @@ function tryPop(raw, isAuto) {
 
     defCombo++;
     if (defCombo > defMaxCombo) defMaxCombo = defCombo;
-    let pts = 10 + Math.round(speedRatio * 15) + Math.min(40, (defCombo - 1) * 4);
+    let pts = 10 + Math.round(speedRatio * 5) + Math.min(10, (defCombo - 1) * 1);
     if (dSpeed === "challenge") {
-      pts = 50 + defLevel * 30 + Math.round(speedRatio * 80) + Math.min(400, (defCombo - 1) * 20);
+      pts = 50 + defLevel * 30 + Math.round(speedRatio * 30) + Math.min(120, (defCombo - 1) * 8);
     }
     throwCake(d.x, d.y, pts);
     d.elNode.remove();
