@@ -309,12 +309,13 @@
   }
   .arena {
     position: relative;
-    height: 165px;
+    height: 205px;
     background: var(--fill);
     border-radius: 14px;
     overflow: hidden;
   }
   #def-card { padding: 10px 12px; gap: 8px; }
+  .hidden { display: none !important; }
   .danger-line {
     position: absolute;
     left: 0;
@@ -620,7 +621,7 @@
 
   <!-- 2. DEFENSE GAME VIEW -->
   <div id="view-def" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-    <div class="nick-bar">
+    <div class="nick-bar" id="def-nick-row">
       <span class="nick-label">내 닉네임</span>
       <input class="nick-input" id="nick-top" type="text" maxlength="12" placeholder="친구와 겨룰 닉네임 (예: 홍길동)">
     </div>
@@ -1048,8 +1049,16 @@ function clearDrops() {
   drops = [];
 }
 
+function setDefSetupVisible(show) {
+  ["def-nick-row", "def-mode-chips", "def-speed-chips"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("hidden", !show);
+  });
+}
+
 function stopDefense(gameOver) {
   defRunning = false;
+  setDefSetupVisible(true);
   if (defRaf) cancelAnimationFrame(defRaf);
   defRaf = null;
   clearDrops();
@@ -1119,6 +1128,7 @@ function startDefense() {
   defHitsInLevel = 0;
   defSpawnTimer = 9999;
   defRunning = true;
+  setDefSetupVisible(false);
   updateDefHud();
   document.getElementById("arena-overlay").classList.add("hidden");
   const inp = document.getElementById("def-input");
