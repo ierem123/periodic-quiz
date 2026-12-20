@@ -1040,9 +1040,9 @@ function getChallengeRange(lvl) {
 
 function getChallengeCfg(lvl) {
   return {
-    vy: 12 + (lvl - 1) * 4,
-    spawnMs: Math.max(1300, 3000 - (lvl - 1) * 190),
-    maxDrops: Math.min(6, 2 + Math.ceil(lvl / 2))
+    vy: 24 + (lvl - 1) * 6,
+    spawnMs: Math.max(1050, 2100 - (lvl - 1) * 280),
+    maxDrops: Math.min(7, 3 + lvl)
   };
 }
 
